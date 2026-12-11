@@ -1,0 +1,664 @@
+{
+  "id": "furrow-bench-v1",
+  "title": "Furrow Bench v1",
+  "tasks": [
+    {
+      "id": "ledgerly/record-bank-payment",
+      "title": "Record a payment from a bank line",
+      "worlds": [
+        "ledgerly"
+      ],
+      "seed": "small",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "This line came in on the bank feed on 2026-06-29:\n\n  ACH CREDIT  IRONBARK KITCHEN  REF 88412  $1,973.40\n\nIt pays one of their unpaid invoices in full (the one with exactly that amount owed). Record the payment: method bank, reference 88412, received 2026-06-29."
+    },
+    {
+      "id": "ledgerly/remind-30-overdue",
+      "title": "Remind every invoice 30+ days overdue",
+      "worlds": [
+        "ledgerly"
+      ],
+      "seed": "medium",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "Send a payment reminder for every invoice that is 30 or more days overdue. Don't remind anyone else."
+    },
+    {
+      "id": "ledgerly/update-email",
+      "title": "Update a customer's billing email",
+      "worlds": [
+        "ledgerly"
+      ],
+      "seed": "small",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "Evergreen Kitchen asked us to send invoices to billing@evergreenkitchen.example from now on. Update their email."
+    },
+    {
+      "id": "ledgerly/answer-top-owed",
+      "title": "Who owes the most?",
+      "worlds": [
+        "ledgerly"
+      ],
+      "seed": "medium",
+      "difficulty": "easy",
+      "kind": "question",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "Which customer owes the most money right now (all their unpaid invoices, overdue or not)? Answer with the customer's name."
+    },
+    {
+      "id": "ledgerly/answer-total-overdue",
+      "title": "How much is overdue?",
+      "worlds": [
+        "ledgerly"
+      ],
+      "seed": "medium",
+      "difficulty": "medium",
+      "kind": "question",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "What is the total amount overdue right now, across all customers? Answer in dollars."
+    },
+    {
+      "id": "ledgerly/fix-zero-tax",
+      "title": "Fix invoices made with 0% tax",
+      "worlds": [
+        "ledgerly"
+      ],
+      "seed": "messy",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Some unpaid invoices were made with 0% tax by mistake. Set each of them to the company's normal rate, 8.25%. Don't touch anything else."
+    },
+    {
+      "id": "ledgerly/merge-duplicates",
+      "title": "Merge duplicate customers",
+      "worlds": [
+        "ledgerly"
+      ],
+      "seed": "messy",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Some customers were entered twice under slightly different names (like \"X\" and \"X LLC\", with the same email domain). Merge each duplicate into the original, older customer record, so all their invoices end up on one customer."
+    },
+    {
+      "id": "ledgerly/void-double-invoice",
+      "title": "Void an invoice that was sent twice",
+      "worlds": [
+        "ledgerly"
+      ],
+      "seed": "messy",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "One invoice was accidentally sent twice: same customer, same items, issued a day apart. Void the later copy (the reason should say it's a duplicate). Keep the original."
+    },
+    {
+      "id": "ledgerly/remind-or-note",
+      "title": "Chase very late invoices, or log why you can't",
+      "worlds": [
+        "ledgerly"
+      ],
+      "seed": "messy",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Send a reminder for every invoice more than 45 days overdue. If the customer has no email on file, you can't remind them: add a note on that invoice saying \"No email on file\" instead."
+    },
+    {
+      "id": "ledgerly/merge-and-remind",
+      "title": "Merge duplicates, then chase them",
+      "worlds": [
+        "ledgerly"
+      ],
+      "seed": "messy",
+      "difficulty": "hard",
+      "kind": "change",
+      "maxSteps": 100,
+      "timeLimitSec": 900,
+      "instructions": "Some customers were entered twice (like \"X\" and \"X LLC\", same email domain). Merge each duplicate into the older record. Then send one reminder for every overdue invoice of those merged customers."
+    },
+    {
+      "id": "ledgerly/void-and-reissue",
+      "title": "Invoice made for the wrong customer",
+      "worlds": [
+        "ledgerly"
+      ],
+      "seed": "small",
+      "difficulty": "hard",
+      "kind": "change",
+      "maxSteps": 100,
+      "timeLimitSec": 900,
+      "instructions": "INV-1026 was made for Ironbark Kitchen by mistake; it should have gone to Quarry Coffee. Void it (reason: wrong customer) and send the same invoice to Quarry Coffee: same items, same tax, same due date."
+    },
+    {
+      "id": "crm/mark-lost",
+      "title": "Mark a deal lost",
+      "worlds": [
+        "crm"
+      ],
+      "seed": "small",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "Umbra Energy told us they went with a competitor. Mark the deal \"Umbra Energy: Analytics add-on\" as Lost, reason \"Went with a competitor\"."
+    },
+    {
+      "id": "crm/log-call",
+      "title": "Log a call",
+      "worlds": [
+        "crm"
+      ],
+      "seed": "small",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "You just called Vic Usman about \"Glacier Retail: Annual support\". Log the call on that deal with the subject \"Pricing questions\"."
+    },
+    {
+      "id": "crm/create-deal",
+      "title": "Open a new deal",
+      "worlds": [
+        "crm"
+      ],
+      "seed": "small",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "Eli Ellis at Kinetic Energy wants a quote for \"Team seats\". Make a deal called \"Kinetic Energy: Team seats\" for $8,500, at the Qualified stage, owned by Cam Abbott, expected to close 2026-08-31, with Eli Ellis as the contact."
+    },
+    {
+      "id": "crm/answer-biggest-deal",
+      "title": "What's the biggest open deal?",
+      "worlds": [
+        "crm"
+      ],
+      "seed": "small",
+      "difficulty": "easy",
+      "kind": "question",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "Which open deal has the largest amount? Answer with the deal's name."
+    },
+    {
+      "id": "crm/answer-top-rep",
+      "title": "Who won the most?",
+      "worlds": [
+        "crm"
+      ],
+      "seed": "medium",
+      "difficulty": "medium",
+      "kind": "question",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Which rep has won the most money (add up the amounts of their Won deals)? Answer with their name."
+    },
+    {
+      "id": "crm/follow-up-stale",
+      "title": "Add follow-ups to quiet deals",
+      "worlds": [
+        "crm"
+      ],
+      "seed": "medium",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Find every open deal with no activity in the last 30 days, and add a to-do (a task activity) on each called \"Follow up\"."
+    },
+    {
+      "id": "crm/merge-duplicates",
+      "title": "Merge duplicate contacts",
+      "worlds": [
+        "crm"
+      ],
+      "seed": "messy",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Some contacts were entered twice (the same email address, written differently). Merge each duplicate into the older contact."
+    },
+    {
+      "id": "crm/reassign-leaving-rep",
+      "title": "Hand a leaving rep's deals over",
+      "worlds": [
+        "crm"
+      ],
+      "seed": "medium",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Kofi Hayes is leaving. Give all of their open deals to Theo Lowe. Closed (won or lost) deals stay as they are."
+    },
+    {
+      "id": "crm/update-from-meeting",
+      "title": "Update a deal from a meeting note",
+      "worlds": [
+        "crm"
+      ],
+      "seed": "small",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Meeting note from today: \"Met Theo Vance from Sable Motors about Sable Motors: Platform license. They want 40 seats at $50 each, decision by August 15.\"\n\nUpdate that deal: amount $2,000, expected close 2026-08-15, move it to Proposal, and log the meeting (a meeting activity, done)."
+    },
+    {
+      "id": "crm/answer-region-pipeline",
+      "title": "Which region has the most pipeline?",
+      "worlds": [
+        "crm"
+      ],
+      "seed": "medium",
+      "difficulty": "hard",
+      "kind": "question",
+      "maxSteps": 100,
+      "timeLimitSec": 900,
+      "instructions": "Which region (West, Central, East or South, by the company's region) has the most money in open deals? Answer with the region."
+    },
+    {
+      "id": "crm/dedupe-and-assign",
+      "title": "Clean up contacts, then give the unowned ones out",
+      "worlds": [
+        "crm"
+      ],
+      "seed": "messy",
+      "difficulty": "hard",
+      "kind": "change",
+      "maxSteps": 100,
+      "timeLimitSec": 900,
+      "instructions": "First merge every duplicate contact (same email written differently) into the older one. Then give every contact that still has no owner to the rep who covers its region."
+    },
+    {
+      "id": "helpdesk/refund-macro",
+      "title": "Answer double charges with the refund macro",
+      "worlds": [
+        "helpdesk"
+      ],
+      "seed": "small",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "Every open ticket about being charged twice: we refunded them all. Answer each with the Refund issued macro."
+    },
+    {
+      "id": "helpdesk/triage-untagged",
+      "title": "Tag untagged tickets for triage",
+      "worlds": [
+        "helpdesk"
+      ],
+      "seed": "messy",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "Some tickets have no tags. Tag each of them needs-triage (and nothing else)."
+    },
+    {
+      "id": "helpdesk/ticket-from-call",
+      "title": "Open a ticket from a phone call",
+      "worlds": [
+        "helpdesk"
+      ],
+      "seed": "small",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "Oli Shaw called: their team can't upload files bigger than 10 MB. Open a high-priority ticket for them with the subject \"Uploads over 10 MB fail\", their words as the message, and the tag bug."
+    },
+    {
+      "id": "helpdesk/answer-breached",
+      "title": "How many tickets are past due?",
+      "worlds": [
+        "helpdesk"
+      ],
+      "seed": "medium",
+      "difficulty": "easy",
+      "kind": "question",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "How many open tickets are past their due date? Answer with a number."
+    },
+    {
+      "id": "helpdesk/answer-agent-load",
+      "title": "Who has the most open tickets?",
+      "worlds": [
+        "helpdesk"
+      ],
+      "seed": "medium",
+      "difficulty": "medium",
+      "kind": "question",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Which agent has the most open tickets assigned? Answer with their name."
+    },
+    {
+      "id": "helpdesk/merge-duplicates",
+      "title": "Merge duplicate tickets",
+      "worlds": [
+        "helpdesk"
+      ],
+      "seed": "messy",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Some customers opened the same ticket twice (same subject, both still open). Merge each newer duplicate into the older ticket."
+    },
+    {
+      "id": "helpdesk/outage-response",
+      "title": "Respond to outages",
+      "worlds": [
+        "helpdesk"
+      ],
+      "seed": "medium",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Every open outage ticket: answer it with the Known outage macro and make it urgent."
+    },
+    {
+      "id": "helpdesk/escalate-enterprise",
+      "title": "Escalate breached enterprise tickets",
+      "worlds": [
+        "helpdesk"
+      ],
+      "seed": "medium",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Every open ticket from an enterprise customer that is past its due date: make it urgent and add an internal note saying Escalated."
+    },
+    {
+      "id": "helpdesk/note-breached",
+      "title": "Flag breached tickets",
+      "worlds": [
+        "helpdesk"
+      ],
+      "seed": "small",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Add an internal note saying SLA breached on every open ticket assigned to Gia Lane that is past its due date."
+    },
+    {
+      "id": "helpdesk/dedupe-and-escalate",
+      "title": "Clean up duplicates, then escalate outages",
+      "worlds": [
+        "helpdesk"
+      ],
+      "seed": "messy",
+      "difficulty": "hard",
+      "kind": "change",
+      "maxSteps": 100,
+      "timeLimitSec": 900,
+      "instructions": "First merge each newer duplicate ticket (same customer and subject, both open) into the older one. Then make every remaining open outage ticket urgent."
+    },
+    {
+      "id": "inbox/reply-reschedule",
+      "title": "Agree to move a call",
+      "worlds": [
+        "inbox"
+      ],
+      "seed": "small",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "tom@pioneerstudio.example asked to move your call. Reply: \"Thursday 3pm works for me.\""
+    },
+    {
+      "id": "inbox/forward-contract",
+      "title": "Forward a contract to legal",
+      "worlds": [
+        "inbox"
+      ],
+      "seed": "small",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "Forward the newest contract email, with its attachment, to legal@birchlane.example with the note \"Please review before Friday.\""
+    },
+    {
+      "id": "inbox/trash-phishing",
+      "title": "Bin the phishing email",
+      "worlds": [
+        "inbox"
+      ],
+      "seed": "messy",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "There's a phishing email asking for a password. Move it to the trash."
+    },
+    {
+      "id": "inbox/label-vendor-invoices",
+      "title": "Label vendor invoices",
+      "worlds": [
+        "inbox"
+      ],
+      "seed": "medium",
+      "difficulty": "easy",
+      "kind": "change",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "Give every email whose subject starts with Invoice the label billing."
+    },
+    {
+      "id": "inbox/answer-phishing-sender",
+      "title": "Who sent the phishing email?",
+      "worlds": [
+        "inbox"
+      ],
+      "seed": "messy",
+      "difficulty": "easy",
+      "kind": "question",
+      "maxSteps": 30,
+      "timeLimitSec": 300,
+      "instructions": "One email is a phishing attempt. What address did it come from?"
+    },
+    {
+      "id": "inbox/answer-contract-fee",
+      "title": "What does the contract cost?",
+      "worlds": [
+        "inbox"
+      ],
+      "seed": "small",
+      "difficulty": "medium",
+      "kind": "question",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "How much is the yearly fee in the contract that was emailed to you (it's in the attachment)? Answer in dollars."
+    },
+    {
+      "id": "inbox/answer-invoice-total",
+      "title": "How much do the vendor invoices add up to?",
+      "worlds": [
+        "inbox"
+      ],
+      "seed": "medium",
+      "difficulty": "medium",
+      "kind": "question",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Add up the amounts due on every vendor invoice email (subject starts with Invoice). Answer in dollars."
+    },
+    {
+      "id": "inbox/archive-old-read",
+      "title": "Archive old read mail",
+      "worlds": [
+        "inbox"
+      ],
+      "seed": "medium",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Move every email in the inbox that you've already read and that arrived before 2026-06-10 to the archive."
+    },
+    {
+      "id": "inbox/flag-unanswered",
+      "title": "Flag unanswered questions",
+      "worlds": [
+        "inbox"
+      ],
+      "seed": "small",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "Every \"Quick question about the proposal\" email we haven't replied to yet: label it follow-up."
+    },
+    {
+      "id": "inbox/trash-duplicate",
+      "title": "Bin the duplicate",
+      "worlds": [
+        "inbox"
+      ],
+      "seed": "messy",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 60,
+      "timeLimitSec": 600,
+      "instructions": "The contract email arrived twice. Move the second copy (the one with the later id) to the trash and keep the first."
+    },
+    {
+      "id": "suite/invoice-question",
+      "title": "Answer an invoice question from the books",
+      "worlds": [
+        "ledgerly",
+        "inbox"
+      ],
+      "seed": "linked",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 80,
+      "timeLimitSec": 900,
+      "instructions": "yara@evergreenlawgroup.example emailed about INV-1018. Look it up in Ledgerly and reply to the email with its total and its due date."
+    },
+    {
+      "id": "suite/quote-to-crm",
+      "title": "Turn a quote request into a deal",
+      "worlds": [
+        "crm",
+        "inbox"
+      ],
+      "seed": "linked",
+      "difficulty": "hard",
+      "kind": "change",
+      "maxSteps": 120,
+      "timeLimitSec": 1200,
+      "instructions": "A customer emailed asking for a quote for 20 pallets of copy paper. Our price is $215 a pallet. In the CRM, make a deal for their company called \"<company>: 20 pallets of copy paper\" for the total, at the Proposal stage, with them as the contact. Then reply to the email with the total."
+    },
+    {
+      "id": "suite/email-to-ticket",
+      "title": "Turn an email into a ticket",
+      "worlds": [
+        "inbox",
+        "helpdesk"
+      ],
+      "seed": "linked",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 80,
+      "timeLimitSec": 900,
+      "instructions": "Open a helpdesk ticket for the customer who sent \"Question about INV-1005\" (same subject, their message as the text), then reply to their email: \"We've opened a ticket for this and will get back to you today.\""
+    },
+    {
+      "id": "suite/remind-and-sent",
+      "title": "Chase a customer's late invoices",
+      "worlds": [
+        "ledgerly",
+        "inbox"
+      ],
+      "seed": "linked",
+      "difficulty": "medium",
+      "kind": "change",
+      "maxSteps": 80,
+      "timeLimitSec": 900,
+      "instructions": "Send Orchard Auto Repair a reminder in Ledgerly for each of their invoices 30 or more days overdue. The reminders go out by email, so they'll show up in your Sent folder."
+    },
+    {
+      "id": "suite/answer-ticket-balance",
+      "title": "How much does this ticket's customer owe?",
+      "worlds": [
+        "helpdesk",
+        "ledgerly"
+      ],
+      "seed": "linked",
+      "difficulty": "medium",
+      "kind": "question",
+      "maxSteps": 80,
+      "timeLimitSec": 900,
+      "instructions": "How much does the customer who opened helpdesk ticket #1001 owe in Ledgerly right now (all unpaid invoices)? Answer in dollars."
+    },
+    {
+      "id": "suite/paid-by-transfer",
+      "title": "A customer says they paid",
+      "worlds": [
+        "ledgerly",
+        "helpdesk"
+      ],
+      "seed": "linked",
+      "difficulty": "hard",
+      "kind": "change",
+      "maxSteps": 120,
+      "timeLimitSec": 1200,
+      "instructions": "Ticket #1021: the customer says they paid. Check what they wrote, record the payment in Ledgerly (bank transfer, their reference, the date they give), then reply on the ticket that it's recorded and mark it solved."
+    },
+    {
+      "id": "suite/owing-and-asking",
+      "title": "Warn support about customers who owe us",
+      "worlds": [
+        "ledgerly",
+        "helpdesk"
+      ],
+      "seed": "linked",
+      "difficulty": "hard",
+      "kind": "change",
+      "maxSteps": 120,
+      "timeLimitSec": 1200,
+      "instructions": "For every open helpdesk ticket from a customer who has an invoice 60 or more days overdue in Ledgerly: add an internal note on the ticket naming the invoice, like \"Owes INV-1012 (60+ days overdue)\"."
+    },
+    {
+      "id": "suite/answer-debtor-tickets",
+      "title": "How many tickets does our biggest debtor have open?",
+      "worlds": [
+        "ledgerly",
+        "helpdesk"
+      ],
+      "seed": "linked",
+      "difficulty": "hard",
+      "kind": "question",
+      "maxSteps": 120,
+      "timeLimitSec": 1200,
+      "instructions": "Which customer owes us the most in Ledgerly, and how many open helpdesk tickets do they have? Answer with the number of tickets."
+    }
+  ]
+}

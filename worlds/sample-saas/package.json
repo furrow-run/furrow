@@ -1,0 +1,14 @@
+{
+  "name": "tasklet",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Tasklet: a tiny project and to-do SaaS. Furrow's sample app for testing `npx furrow init`.",
+  "type": "module",
+  "main": "server.mjs",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}

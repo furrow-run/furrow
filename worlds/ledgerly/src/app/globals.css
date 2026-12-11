@@ -1,0 +1,195 @@
+@import "tailwindcss";
+
+/* Placeholder look (copied base, re-coloured): white paper, ink bands, one field green. The real brand
+   is made in phase 16 with the /site skill. The ss-* names are what the dashboard pages use. */
+:root {
+  --brand: #2f6b3a;
+  --brand-deep: #24532d;
+  --navy: #121212;
+  --offset-step: #121212;
+}
+
+@theme inline {
+  --font-sans: var(--font-body), Arial, Helvetica, sans-serif;
+  --font-site: var(--font-body), Arial, Helvetica, sans-serif;
+  --font-head: var(--font-body), Arial, Helvetica, sans-serif;
+  --font-mono: var(--font-mono-raw), ui-monospace, monospace;
+
+  --color-ss-ink: #121212;
+  --color-ss-body: #34332f;
+  --color-ss-muted: #64625c;
+  --color-ss-line: #e2dfd8;
+  --color-ss-paper: #ffffff;
+  --color-ss-grey: #f4f2ed;
+  --color-ss-sky: #e7f1e8;
+  --color-ss-accent: #2f6b3a;
+  --color-ss-accent-dark: #24532d;
+  --color-ss-tint: #e7f1e8;
+  --color-ss-tint-ink: #24532d;
+  --color-ss-outline: #c9c5bc;
+  --color-ss-navy: #121212;
+  --color-ss-navy-2: #1f1f1e;
+  --color-ss-warn: #8a5300;
+  --color-ss-warn-bg: #fdf1dc;
+}
+
+html,
+body {
+  background: #ffffff;
+  color: #121212;
+}
+
+.site {
+  overflow-x: clip;
+}
+.site h1,
+.site h2,
+.site h3,
+.site h4,
+.site .head {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.site ::selection {
+  background: #bfe8d6;
+  color: #121212;
+}
+.site :focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* Buttons: filled, with the offset step behind them on hover (a hard navy offset). */
+.site .px-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 0 0 0 var(--offset-step);
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.7, 0.1, 1),
+    box-shadow 0.18s cubic-bezier(0.2, 0.7, 0.1, 1),
+    background-color 0.15s,
+    color 0.15s;
+}
+.site .px-btn:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 4px 4px 0 0 var(--offset-step);
+}
+.site .px-btn:active {
+  transform: translate(0, 0);
+  box-shadow: 0 0 0 0 var(--offset-step);
+}
+.site .px-btn-primary {
+  background: var(--brand);
+  color: #fff;
+}
+.site .px-btn-primary:hover {
+  background: var(--brand-deep);
+}
+.site .px-btn-plain {
+  background: #e9edf5;
+  color: #121212;
+}
+.site .px-btn-plain:hover {
+  background: #dde3ee;
+}
+.site .px-btn-danger {
+  background: #b4412c;
+  color: #fff;
+}
+.site button.px-btn:disabled {
+  opacity: 0.55;
+  cursor: default;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Cards that step forward on hover. */
+.site .step-card {
+  box-shadow: 0 0 0 0 var(--offset-step);
+  transition:
+    transform 0.2s cubic-bezier(0.2, 0.7, 0.1, 1),
+    box-shadow 0.2s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.site .step-card:hover {
+  transform: translate(-3px, -3px);
+  box-shadow: 6px 6px 0 0 var(--offset-step);
+}
+
+.site .ss-field {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid #cfd6e3;
+  border-radius: 10px;
+  background: #fff;
+  font-size: 15px;
+  color: #121212;
+}
+.site textarea.ss-field {
+  height: auto;
+  padding: 10px 14px;
+}
+.site select.ss-field {
+  appearance: auto;
+}
+.site .ss-field:focus {
+  outline: 2px solid var(--brand);
+  outline-offset: 1px;
+  border-color: var(--brand);
+}
+.site .ss-code {
+  font-family: var(--font-mono-raw), ui-monospace, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.site .dots {
+  background: #f3f5f9;
+}
+
+/* The progress bar of a replay: a filled bar with its shadow one step behind. */
+.site .run-bar {
+  position: relative;
+  height: 12px;
+  border-radius: 999px;
+  background: #e3e7ef;
+  overflow: hidden;
+}
+.site .run-bar > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--brand);
+  transition: width 0.6s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+.site .run-bar > b {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 999px;
+  background: var(--navy);
+  opacity: 0.25;
+  transition: width 1.2s cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site .px-btn,
+  .site .step-card,
+  .site .run-bar > i,
+  .site .run-bar > b {
+    transition: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .site .dots {
+    background: #fff;
+  }
+}

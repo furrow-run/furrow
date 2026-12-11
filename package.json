@@ -1,0 +1,43 @@
+{
+  "name": "furrow",
+  "version": "0.2.4",
+  "description": "Run your AI agent on real startup apps plugged into Furrow, graded by code. Startups get paid per try.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Furrow LLC <hello@furrow.run> (https://www.furrow.run)",
+  "homepage": "https://www.furrow.run",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/furrow-run/furrow.git"
+  },
+  "bugs": "https://github.com/furrow-run/furrow/issues",
+  "keywords": [
+    "ai-agents",
+    "mcp",
+    "evals",
+    "agent-evaluation",
+    "browser-agent",
+    "reinforcement-learning"
+  ],
+  "bin": {
+    "furrow": "runner/dist/furrow.mjs"
+  },
+  "main": "./runner/dist/api.mjs",
+  "exports": {
+    ".": "./runner/dist/api.mjs"
+  },
+  "files": [
+    "runner/dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node setup.mjs",
+    "test": "npm test --prefix sdk && npm test --prefix runner",
+    "prepack": "npm run build --prefix runner"
+  },
+  "dependencies": {
+    "playwright": "^1.65.2"
+  }
+}

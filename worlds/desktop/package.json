@@ -1,0 +1,15 @@
+{
+  "name": "furrow-world-desktop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ledgerly Desktop: a small Windows invoicing program, Furrow's first PC world. Runs inside Windows Sandbox.",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "npm run build && electron . --data ./.data/books.json"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "esbuild": "^0.25.0"
+  }
+}

@@ -1,0 +1,14 @@
+node_modules
+dist
+*.tgz
+.env*
+!.env.example
+.furrow/
+.data/
+.next/
+.next-runner/
+.next-runner.lock
+.dev.log
+*.tsbuildinfo
+next-env.d.ts
+__pycache__/

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Tasklet</title><meta name="viewport" content="width=device-width,initial-scale=1"></head>
+<body style="font-family: system-ui, sans-serif; max-width: 720px; margin: 40px auto; padding: 0 16px">
+<h1>Tasklet</h1>
+<p>Projects and to-dos for small teams.</p>
+<ul id="tasks"></ul>
+<script>
+fetch("/api/tasks").then((r) => r.json()).then((ts) => {
+  document.getElementById("tasks").innerHTML = ts.map((t) => `<li>${t.done ? "✓" : "○"} ${t.title} <small>${t.assignee || "unassigned"}</small></li>`).join("");
+});
+</script>
+</body>
+</html>

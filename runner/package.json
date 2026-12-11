@@ -1,0 +1,25 @@
+{
+  "name": "furrow",
+  "version": "0.2.4",
+  "private": true,
+  "type": "module",
+  "description": "Run AI agents on apps plugged into Furrow, on your own computer.",
+  "bin": {
+    "furrow": "bin/furrow.mjs"
+  },
+  "scripts": {
+    "test": "node --import ./register.mjs --import ./test/internal.mjs --experimental-strip-types --no-warnings --test test/*.test.ts",
+    "build": "node build.mjs"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "esbuild": "^0.25.12"
+  },
+  "dependencies": {
+    "playwright": "^1.65.2"
+  },
+  "exports": {
+    ".": "./index.mjs"
+  },
+  "main": "./index.mjs"
+}

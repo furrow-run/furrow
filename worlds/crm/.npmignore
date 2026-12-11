@@ -1,0 +1,9 @@
+node_modules/
+.next-runner/cache/
+.next-runner.lock
+.next/
+.data/
+.dev.log
+test/
+*.tsbuildinfo
+.env*

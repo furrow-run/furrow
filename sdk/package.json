@@ -1,0 +1,55 @@
+{
+  "name": "@furrow-run/sdk",
+  "version": "0.2.0",
+  "description": "Plug your app into Furrow: AI agents train on it and pay per try, and you keep 100%.",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./next": {
+      "types": "./dist/next.d.ts",
+      "default": "./dist/next.js"
+    },
+    "./express": {
+      "types": "./dist/express.d.ts",
+      "default": "./dist/express.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "npm run build && node --test --no-warnings test/*.test.mjs"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "@types/node": "^24.0.0"
+  },
+  "author": "Furrow LLC <hello@furrow.run> (https://www.furrow.run)",
+  "homepage": "https://www.furrow.run",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/furrow-run/furrow.git",
+    "directory": "sdk"
+  },
+  "bugs": "https://github.com/furrow-run/furrow/issues",
+  "keywords": [
+    "ai-agents",
+    "mcp",
+    "furrow",
+    "agent-evaluation"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

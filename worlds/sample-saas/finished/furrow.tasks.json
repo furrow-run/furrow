@@ -1,0 +1,65 @@
+{
+  "tasks": [
+    {
+      "id": "assign-unassigned",
+      "title": "Give every unassigned task an owner",
+      "instructions": "Some tasks have nobody assigned. Assign every unassigned task to lee@tasklet.example. Don't change anyone else's tasks.",
+      "seed": "default",
+      "difficulty": "easy",
+      "kind": "change",
+      "tags": ["tasks", "filtering"],
+      "checks": [
+        { "name": "t2 assigned to Lee", "path": "tasks[id=t2].assignee", "op": "equals", "value": "lee@tasklet.example" },
+        { "name": "t6 assigned to Lee", "path": "tasks[id=t6].assignee", "op": "equals", "value": "lee@tasklet.example" },
+        { "name": "t10 assigned to Lee", "path": "tasks[id=t10].assignee", "op": "equals", "value": "lee@tasklet.example" }
+      ],
+      "allow": ["tasks[id=t2].assignee", "tasks[id=t6].assignee", "tasks[id=t10].assignee"],
+      "example": [
+        { "action": "assign_task", "input": { "task_id": "t2", "assignee": "lee@tasklet.example" } },
+        { "action": "assign_task", "input": { "task_id": "t6", "assignee": "lee@tasklet.example" } },
+        { "action": "assign_task", "input": { "task_id": "t10", "assignee": "lee@tasklet.example" } }
+      ]
+    },
+    {
+      "id": "archive-finished-project",
+      "title": "Archive the finished project",
+      "instructions": "One project has every task done. Archive it. Leave the other projects alone.",
+      "seed": "default",
+      "difficulty": "easy",
+      "kind": "change",
+      "tags": ["projects"],
+      "checks": [{ "name": "the finished project is archived", "path": "projects[id=p4].archived", "op": "equals", "value": true }],
+      "allow": ["projects[id=p4].archived"],
+      "example": [{ "action": "archive_project", "input": { "project_id": "p4" } }]
+    },
+    {
+      "id": "add-venue-task",
+      "title": "Add a task to a project",
+      "instructions": "Add a task called \"Book venue\" to the Q3 planning project, assigned to sam@tasklet.example, due 2026-07-20.",
+      "seed": "default",
+      "difficulty": "medium",
+      "kind": "change",
+      "tags": ["tasks", "create"],
+      "checks": [
+        { "name": "it's in Q3 planning", "path": "tasks[title=Book venue].projectId", "op": "equals", "value": "p3" },
+        { "name": "assigned to Sam", "path": "tasks[title=Book venue].assignee", "op": "equals", "value": "sam@tasklet.example" },
+        { "name": "due 2026-07-20", "path": "tasks[title=Book venue].due", "op": "equals", "value": "2026-07-20" },
+        { "name": "only one task added", "path": "tasks", "op": "count", "value": 13 }
+      ],
+      "allow": ["tasks[+]", "counters"],
+      "example": [{ "action": "add_task", "input": { "project_id": "p3", "title": "Book venue", "assignee": "sam@tasklet.example", "due": "2026-07-20" } }]
+    },
+    {
+      "id": "count-open-tasks",
+      "title": "How many tasks are still open?",
+      "instructions": "How many tasks are not done yet, across all projects? Answer with a number.",
+      "seed": "default",
+      "difficulty": "easy",
+      "kind": "answer",
+      "tags": ["question"],
+      "checks": [{ "op": "answer_number", "value": 9 }],
+      "allow": [],
+      "exampleAnswer": "9"
+    }
+  ]
+}

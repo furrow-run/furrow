@@ -1,0 +1,25 @@
+name: Bug report
+description: Something doesn't work the way the docs say it should
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Paste any error. Leave out secrets and your users' data.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: The smallest piece of your setup that shows the problem.
+      render: ts
+  - type: input
+    id: env
+    attributes:
+      label: Versions
+      description: "furrow, Node, framework and browser"
+      placeholder: "furrow 0.2.3, Node 22, Next.js 16, Chrome 142"
+    validations:
+      required: true
