@@ -6,21 +6,37 @@
 //
 // It only answers requests under /_furrow/ and leaves everything else to your app.
 import { worldHandler, type CopyStore, type HandlerOptions, type WorldDef } from "./world.ts";
-import { memoryStore } from "./stores.ts";
+import { defaultStore } from "./stores.ts";
+import { existsSync, readFileSync } from "node:fs";
 
 export type FurrowOptions<D> = Partial<HandlerOptions> & { store?: CopyStore<D> };
 
 type Req = { method: string; url: string; originalUrl?: string; headers: Record<string, string | string[] | undefined>; body?: unknown } & AsyncIterable<Buffer>;
 type Res = { statusCode: number; setHeader: (k: string, v: string) => void; end: (body?: string) => void };
 
+// Express doesn't read .env by itself, and that's where `furrow init` writes the secret. Only the FURROW_ lines
+// are read, and what's already set wins.
+function readEnvFiles() {
+  for (const f of [".env.local", ".env"]) {
+    if (!existsSync(f)) continue;
+    for (const [, k, v] of readFileSync(f, "utf8").matchAll(/^\s*(FURROW_\w+)\s*=\s*(.*?)\s*$/gm)) process.env[k] ??= v.replace(/^(["'])(.*)\1$/, "$2");
+  }
+}
+
 export function furrowExpress<D>(def: WorldDef<D>, opts: FurrowOptions<D> = {}) {
-  const store = opts.store ?? memoryStore<D>();
   let handle: ReturnType<typeof worldHandler<D>> | null = null;
   return async function furrow(req: Req, res: Res, next: (e?: unknown) => void) {
     const url = req.originalUrl ?? req.url;
     if (!url.startsWith("/_furrow/")) return next();
     try {
       if (!handle) {
+        const store = opts.store ?? defaultStore<D>();
+        if ("error" in store) {
+          res.statusCode = 500;
+          res.setHeader("Content-Type", "application/json");
+          return res.end(JSON.stringify(store));
+        }
+        readEnvFiles();
         const secret = opts.secret ?? process.env.FURROW_SECRET;
         if (!secret) throw new Error("Set FURROW_SECRET (npx furrow init writes it to .env).");
         const base = (process.env.FURROW_APP_URL ?? "").replace(/\/+$/, "");

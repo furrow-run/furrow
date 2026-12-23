@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Readable } from "node:stream";
-import { ActionError, defineWorld, makeTicket, memoryStore, worldClient } from "../dist/index.js";
+import { ActionError, defineWorld, makeTicket, memoryStore, postgresStore, worldClient } from "../dist/index.js";
 import { furrowRoutes } from "../dist/next.js";
 import { furrowExpress } from "../dist/express.js";
 import { createServer } from "node:http";
@@ -111,4 +111,87 @@ test("express middleware answers /_furrow/ and passes everything else on", async
   const res2 = fakeRes();
   await mw(fakeReq("POST", `/_furrow/copies/${copyId}/actions/list_todos`, { input: {} }), res2, (e) => assert.fail(e));
   assert.equal(JSON.parse(res2.body).result.length, 3);
+});
+
+/* ---------------- Several servers (Vercel and the like) ---------------- */
+
+// One server of the app: its own memory, and whatever store it's given.
+const serverOf = (store, w = world) => {
+  const r = furrowRoutes(w, { secret: SECRET, appId: "app_1", ...(store ? { store } : {}) });
+  return (method, path, { headers = {}, body } = {}) =>
+    r[method](new Request(`http://x/_furrow/${path}`, { method, headers: { "x-furrow-secret": SECRET, ...headers }, body: body === undefined ? undefined : JSON.stringify(body) }), {
+      params: Promise.resolve({ path: path.split("/") }),
+    }).then(async (res) => ({ status: res.status, json: await res.json() }));
+};
+
+test("in memory, a copy made on one server isn't on the next one", async () => {
+  const a = serverOf(), b = serverOf();
+  const made = await a("POST", "copies", { body: { seed: "default" } });
+  assert.equal((await a("GET", `copies/${made.json.copyId}/state`)).status, 200);
+  assert.equal((await b("GET", `copies/${made.json.copyId}/state`)).status, 404);
+});
+
+test("with postgresStore, servers share copies, tickets and changes", async () => {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const db = new PGlite();
+  const counter = defineWorld({
+    ...world,
+    seeds: { default: { description: "A list", make: () => ({ list: [], "z first": 1, a: null }) } },
+    actions: [{ name: "add", description: "Add", input: { type: "object", properties: { n: { type: "integer" } } }, run: (d, i) => void d.list.push(i.n) }],
+  });
+  // Each server has its own store object, like each has its own memory. One driver answers { rows }, the other a list.
+  const a = serverOf(postgresStore((q, p) => db.query(q, p)), counter);
+  const b = serverOf(postgresStore(async (q, p) => (await db.query(q, p)).rows), counter);
+  const [made, other] = await Promise.all([a("POST", "copies", { body: { seed: "default" } }), b("POST", "copies", { body: { seed: "default", seedNumber: 4_000_000_000 } })]);
+  assert.equal(made.status, 200);
+  assert.equal(other.status, 200, JSON.stringify(other.json));
+  const id = made.json.copyId;
+
+  // 24 changes at once from both servers: none is lost.
+  const done = await Promise.all(Array.from({ length: 24 }, (_, n) => (n % 2 ? a : b)("POST", `copies/${id}/actions/add`, { body: { input: { n } } })));
+  assert.ok(done.every((r) => r.status === 200));
+  const state = (await b("GET", `copies/${id}/state`)).json;
+  assert.deepEqual(state.data.list.toSorted((x, y) => x - y), Array.from({ length: 24 }, (_, n) => n));
+  assert.equal(JSON.stringify(state.start), '{"list":[],"z first":1,"a":null}', "the start is kept exactly");
+  assert.deepEqual((await a("GET", `copies/${other.json.copyId}/state`)).json.data.list, [], "the other copy is untouched");
+
+  assert.equal((await b("POST", `copies/${id}/reset`)).status, 200);
+  assert.deepEqual((await a("GET", `copies/${id}/state`)).json.data.list, []);
+  assert.equal((await a("DELETE", `copies/${id}`)).status, 200);
+  assert.equal((await b("GET", `copies/${id}/state`)).status, 404);
+
+  // A ticket works once, whichever server gets it.
+  const ticket = await makeTicket(SECRET, { app: "app_1", nonce: "n-shared", exp: Date.now() + 60_000 });
+  const withTicket = { headers: { "x-furrow-secret": "", "x-furrow-ticket": ticket }, body: { seed: "default" } };
+  assert.equal((await a("POST", "copies", withTicket)).status, 200);
+  const again = await b("POST", "copies", withTicket);
+  assert.equal(again.status, 401);
+  assert.equal(again.json.error, "This ticket was already used.");
+  await db.close();
+});
+
+test("on Vercel without a shared store, the app says what to do instead of losing copies", async () => {
+  process.env.VERCEL = "1";
+  try {
+    const res = await serverOf()("GET", "info");
+    assert.equal(res.status, 500);
+    assert.match(res.json.error, /runs on Vercel.*postgresStore/);
+    assert.equal((await serverOf(memoryStore())("GET", "info")).status, 200, "a store you pass is used as is");
+    process.env.VERCEL_ENV = "development"; // `vercel env pull` writes these on your own computer
+    assert.equal((await serverOf()("GET", "info")).status, 200);
+  } finally {
+    delete process.env.VERCEL;
+    delete process.env.VERCEL_ENV;
+  }
+});
+
+test("an app that uses require gets the same package", async () => {
+  const { createRequire } = await import("node:module");
+  const cjs = createRequire(import.meta.url)("../dist/cjs/index.js");
+  // A world made with one build and served by the other still refuses politely.
+  const mixed = defineWorld({ ...world, actions: [{ name: "no", description: "No", input: { type: "object", properties: {} }, run: () => { throw new cjs.ActionError("Not today."); } }] });
+  assert.deepEqual(cjs.runAction(mixed, {}, "no", {}), { ok: false, error: "Not today." });
+  const s = serverOf(memoryStore(), mixed);
+  const { json } = await s("POST", "copies", { body: { seed: "default" } });
+  assert.deepEqual(await s("POST", `copies/${json.copyId}/actions/no`, { body: { input: {} } }), { status: 400, json: { error: "Not today." } });
 });

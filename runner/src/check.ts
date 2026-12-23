@@ -3,7 +3,7 @@
 // each other's data; every task is valid and its example steps actually pass it (and doing nothing fails it).
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { worldClient, type WorldAddress } from "../../sdk/src/client.ts";
+import { WorldCallError, worldClient, type WorldAddress } from "../../sdk/src/client.ts";
 import { grade } from "../../tasks/kit.ts";
 import { compileRuleTask, validateRuleTask, type RuleTask } from "../../tasks/rules.ts";
 
@@ -36,7 +36,11 @@ export async function checkApp(world: WorldAddress, tasks: RuleTask[]): Promise<
   try {
     info = await c.info();
   } catch (e) {
-    add(false, `the app answers at ${world.url}/_furrow/info`, `${(e as Error).message}. Is the app running?`);
+    add(false, `the app answers at ${world.url}/_furrow/info`, e instanceof WorldCallError ? e.message : `${(e as Error).message}. Is the app running?`);
+    return out;
+  }
+  if (!Array.isArray(info?.seeds) || !Array.isArray(info?.actions)) {
+    add(false, `the app answers at ${world.url}/_furrow/info`, "Something answered, but not Furrow's routes. Is another app running there? If your app is on another port, pass --url.");
     return out;
   }
   add(true, `the app answers at ${world.url}/_furrow/info`);

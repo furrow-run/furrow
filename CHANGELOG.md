@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.5
+
+- `furrow init` works in Express apps that use `require` (it writes `furrow/world.cjs`), in Next.js apps without
+  TypeScript, and in Next.js apps with `cacheComponents` on. It keeps `#!` and `"use strict"` lines first, and puts the
+  app's own port in `furrow.json`.
+- `furrow init` says what to do on Vercel and other hosts with several servers.
+- `furrow check` only asks "Is the app running?" when nothing answered, and says so when another app answers.
+- `@furrow-run/sdk` 0.2.1: `postgresStore` keeps copies in your Postgres, for apps that run on several servers. On
+  Vercel, Netlify and AWS Lambda the SDK now says so when copies are only in memory. It can be loaded with `require`,
+  and in Express it reads the secret from `.env` by itself. It needs Node 20 or newer.
+
 ## 0.2.4
 
 - `furrow init` in an Express app it can't edit by itself now prints the world's import line too, not only

@@ -71,7 +71,10 @@ export function checkInput(schema: Schema, value: unknown, path = "input"): stri
 /* ---------------- Defining a world ---------------- */
 
 // An error the agent should see as a normal "that didn't work" answer (bad id, not allowed...).
-export class ActionError extends Error {}
+export class ActionError extends Error {
+  // Marks it across the import and require builds of this package, which each have their own class.
+  readonly furrowRefusal = true;
+}
 
 export type ActionDef<D> = {
   name: string;
@@ -96,13 +99,17 @@ export type Setup = { action: string; input: Record<string, unknown> }[];
 
 /* ---------------- Storage the world provides ---------------- */
 
-export type CopyRow<D> = { id: string; seed: string; seedNumber: number; start: D; data: D };
+export type CopyRow<D> = { id: string; seed: string; seedNumber: number; start: D; data: D; version?: number };
 
 export interface CopyStore<D> {
   insert(row: CopyRow<D>): Promise<void>;
   get(id: string): Promise<CopyRow<D> | null>;
-  saveData(id: string, data: D): Promise<void>;
+  // With a version (stores several servers share): saves only if the copy is still at that version, and
+  // answers false if another server changed it first.
+  saveData(id: string, data: D, version?: number): Promise<void | boolean>;
   delete(id: string): Promise<boolean>;
+  // Stores several servers share: marks a ticket used. False if it already was.
+  useTicket?(nonce: string): Promise<boolean>;
 }
 
 /* ---------------- Running actions on a copy ---------------- */
@@ -132,21 +139,25 @@ export function runAction<D>(def: WorldDef<D>, data: D, name: string, input: unk
   try {
     return { ok: true, result: action.run(data, input ?? {}) ?? null };
   } catch (e) {
-    if (e instanceof ActionError) return { ok: false, error: e.message };
+    if ((e as ActionError | null)?.furrowRefusal) return { ok: false, error: (e as Error).message };
     throw e;
   }
 }
 
 export async function actOnCopy<D>(def: WorldDef<D>, store: CopyStore<D>, copyId: string, name: string, input: unknown): Promise<ActionResult | null> {
   return withLock(copyId, async () => {
-    const row = await store.get(copyId);
-    if (!row) return null;
     const action = def.actions.find((a) => a.name === name);
-    // Work on a copy of the data, and only save it if the action worked, so a refused action changes nothing.
-    const data = clone(row.data);
-    const res = runAction(def, data, name, input);
-    if (res.ok && action && !action.readOnly) await store.saveData(copyId, data);
-    return res;
+    for (let tries = 0; tries < 20; tries++) {
+      const row = await store.get(copyId);
+      if (!row) return null;
+      // Work on a copy of the data, and only save it if the action worked, so a refused action changes nothing.
+      const data = clone(row.data);
+      const res = runAction(def, data, name, input);
+      if (!res.ok || !action || action.readOnly) return res;
+      // False: another server changed the copy in between, so do it again on the new data.
+      if ((await store.saveData(copyId, data, row.version)) !== false) return res;
+    }
+    throw new Error("Too many calls are changing this copy at once.");
   });
 }
 
@@ -223,6 +234,7 @@ export function worldHandler<D>(def: WorldDef<D>, store: CopyStore<D>, opts: Han
         if (!t) return json({ error: "Missing x-furrow-ticket (or x-furrow-secret)." }, 401);
         const problem = await checkTicket(t, opts.secret, opts.appId, usedNonces);
         if (problem) return json({ error: problem }, 401);
+        if (store.useTicket && !(await store.useTicket(readTicket(t).nonce))) return json({ error: "This ticket was already used." }, 401);
       }
       const input = await body();
       if (!input || typeof input.seed !== "string") return json({ error: "Send { seed, seedNumber?, setup? }." }, 400);
@@ -284,13 +296,15 @@ export async function makeTicket(secret: string, body: TicketBody): Promise<stri
   return `${payload}.${await hmac(secret, payload)}`;
 }
 
+const readTicket = (ticket: string): TicketBody => JSON.parse(new TextDecoder().decode(fromB64url(ticket.split(".")[0])));
+
 // What's wrong with a ticket, or null if it's good. Each ticket works once (until it expires).
 export async function checkTicket(ticket: string, secret: string, appId: string | undefined, used: Map<string, number>): Promise<string | null> {
   const [payload, sig] = ticket.split(".");
   if (!payload || !sig || !sameSecret(sig, await hmac(secret, payload))) return "This ticket isn't signed for this app.";
   let body: TicketBody;
   try {
-    body = JSON.parse(new TextDecoder().decode(fromB64url(payload)));
+    body = readTicket(ticket);
   } catch {
     return "This ticket can't be read.";
   }

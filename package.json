@@ -1,6 +1,6 @@
 {
   "name": "furrow",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "description": "Run your AI agent on real startup apps plugged into Furrow, graded by code. Startups get paid per try.",
   "type": "module",
   "license": "MIT",

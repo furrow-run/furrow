@@ -1,23 +1,41 @@
 {
   "name": "@furrow-run/sdk",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Plug your app into Furrow: AI agents train on it and pay per try, and you keep 100%.",
   "type": "module",
   "license": "MIT",
-  "main": "./dist/index.js",
-  "types": "./dist/index.d.ts",
+  "main": "./dist/cjs/index.js",
+  "types": "./dist/cjs/index.d.ts",
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
-      "default": "./dist/index.js"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
     },
     "./next": {
-      "types": "./dist/next.d.ts",
-      "default": "./dist/next.js"
+      "import": {
+        "types": "./dist/next.d.ts",
+        "default": "./dist/next.js"
+      },
+      "require": {
+        "types": "./dist/cjs/next.d.ts",
+        "default": "./dist/cjs/next.js"
+      }
     },
     "./express": {
-      "types": "./dist/express.d.ts",
-      "default": "./dist/express.js"
+      "import": {
+        "types": "./dist/express.d.ts",
+        "default": "./dist/express.js"
+      },
+      "require": {
+        "types": "./dist/cjs/express.d.ts",
+        "default": "./dist/cjs/express.js"
+      }
     }
   },
   "files": [
@@ -25,12 +43,13 @@
     "README.md"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "tsc -p tsconfig.json && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', '{ \\\"type\\\": \\\"commonjs\\\" }')\"",
     "test": "npm run build && node --test --no-warnings test/*.test.mjs"
   },
   "devDependencies": {
-    "typescript": "^5.9.3",
-    "@types/node": "^24.0.0"
+    "@electric-sql/pglite": "^0.5.17",
+    "@types/node": "^24.0.0",
+    "typescript": "^5.9.3"
   },
   "author": "Furrow LLC <hello@furrow.run> (https://www.furrow.run)",
   "homepage": "https://www.furrow.run",
@@ -47,7 +66,7 @@
     "agent-evaluation"
   ],
   "engines": {
-    "node": ">=18"
+    "node": ">=20"
   },
   "publishConfig": {
     "access": "public"

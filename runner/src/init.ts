@@ -47,13 +47,18 @@ export function init(root: string, opts: { url?: string; sdk?: string } = {}): I
     files.push("package.json");
   }
 
-  const ext = framework === "next" ? "ts" : "mjs";
-  const worldFile = framework === "next" ? (existsSync(join(root, "src")) ? "src/furrow/world.ts" : "furrow/world.ts") : "furrow/world.mjs";
+  // The app's own kind of file: TypeScript or not (Next.js), import or require (Express).
+  const main = framework === "express" ? mainFile(root) : null;
+  const src = main ? readFileSync(join(root, main), "utf8") : "";
+  const ext = framework === "next" ? (existsSync(join(root, "tsconfig.json")) ? "ts" : "js") : usesRequire(root, main, src) ? "cjs" : "mjs";
+  // Next.js wants app/ next to pages/, in src or not.
+  const inSrc = framework === "next" && (existsSync(join(root, "src/app")) || (!existsSync(join(root, "app")) && existsSync(join(root, "src"))));
+  const worldFile = `${inSrc ? "src/" : ""}furrow/world.${ext}`;
   write(root, worldFile, starterWorld(ext), files);
   write(root, "furrow.tasks.json", `${JSON.stringify({ tasks: STARTER_TASKS }, null, 2)}\n`, files);
 
-  const port = framework === "next" ? 3000 : Number(/PORT\)?\s*\|\|\s*(\d+)/.exec(readMain(root) ?? "")?.[1] ?? 3000);
-  const url = opts.url ?? `http://localhost:${port}`;
+  const port = framework === "next" ? /(?:-p|--port)[ =](\d+)/.exec(pkg.scripts?.dev ?? "")?.[1] : portIn(src);
+  const url = opts.url ?? `http://localhost:${port ?? 3000}`;
   write(root, "furrow.json", `${JSON.stringify({ world: worldFile, tasks: "furrow.tasks.json", url }, null, 2)}\n`, files);
 
   // The secret, in the env file the framework reads.
@@ -66,24 +71,25 @@ export function init(root: string, opts: { url?: string; sdk?: string } = {}): I
   }
 
   if (framework === "next") {
-    const appDir = existsSync(join(root, "src/app")) ? "src/app" : "app";
-    const importPath = worldFile.startsWith("src/") ? "@/furrow/world" : "../../../furrow/world";
-    write(root, `${appDir}/%5Ffurrow/[...path]/route.ts`, nextRoute(importPath), files);
+    write(root, `${inSrc ? "src/" : ""}app/%5Ffurrow/[...path]/route.${ext}`, nextRoute, files);
   } else {
-    const main = mainFile(root);
-    const src = main ? readFileSync(join(root, main), "utf8") : "";
-    const appLine = /^(\s*)(const|let|var)\s+(\w+)\s*=\s*express\(\)\s*;?\s*$/m.exec(src);
+    const appLine = appLineIn(src);
     // The world's path as the server file imports it.
     const fromMain = relative(dirname(main ?? "."), worldFile).replace(/\\/g, "/");
-    const worldImport = `import { world as furrowWorld } from "${fromMain.startsWith(".") ? fromMain : `./${fromMain}`}";`;
+    const worldPath = fromMain.startsWith(".") ? fromMain : `./${fromMain}`;
+    const lines =
+      ext === "cjs"
+        ? [`const { furrowExpress } = require("@furrow-run/sdk/express");`, `const { world: furrowWorld } = require("${worldPath}");`]
+        : [`import { furrowExpress } from "@furrow-run/sdk/express";`, `import { world as furrowWorld } from "${worldPath}";`];
     if (main && appLine && !src.includes("furrowExpress")) {
-      const name = appLine[3];
-      const imports = `import { furrowExpress } from "@furrow-run/sdk/express";\n${worldImport}\n`;
-      const withUse = src.replace(appLine[0], `${appLine[0]}\n${appLine[1]}${name}.use(furrowExpress(furrowWorld));`);
-      writeFileSync(join(root, main), imports + withUse);
+      const eol = src.includes("\r\n") ? "\r\n" : "\n";
+      const withUse = src.replace(appLine[0], () => `${appLine[0]}${eol}${appLine[1]}${appLine[3]}.use(furrowExpress(furrowWorld));`);
+      // "#!/usr/bin/env node" and "use strict" have to stay first.
+      const top = /^(?:#!.*\r?\n)?(?:\s*["']use strict["'];?[ \t]*\r?\n)?/.exec(withUse)![0];
+      writeFileSync(join(root, main), top + lines.map((l) => l + eol).join("") + withUse.slice(top.length));
       files.push(main);
     } else if (!src.includes("furrowExpress")) {
-      notes.push(`Add to your server: import { furrowExpress } from "@furrow-run/sdk/express"; ${worldImport} app.use(furrowExpress(furrowWorld));`);
+      notes.push(`Add to your server: ${lines.join(" ")} app.use(furrowExpress(furrowWorld));`);
     }
   }
 
@@ -91,41 +97,53 @@ export function init(root: string, opts: { url?: string; sdk?: string } = {}): I
   notes.push(
     "Run npm install, start your app, then run `npx furrow check`.",
     `Then replace the starter world in ${worldFile} with your app's real data (a coding agent can do it: see .claude/skills/furrow-world/SKILL.md).`,
+    "Deploying to Vercel, Netlify or another host with several servers? Copies have to be kept in your database there: https://app.furrow.run/setup#hosting",
     "Register the app on the Furrow website (your team → Apps) with its address and FURROW_SECRET, then `npx furrow push --app <id> --key <key>`.",
   );
   return { framework, files, notes };
 }
 
+const appLineIn = (src: string) => /^([ \t]*)(const|let|var)\s+(\w+)\s*=\s*(?:express|require\(["']express["']\))\(\)[ \t]*;?[ \t]*$/m.exec(src);
+
+// The server file: the first likely one that makes the Express app, or the first that's there.
 function mainFile(root: string): string | null {
   const pkg = JSON.parse(readFileSync(join(root, "package.json"), "utf8"));
-  for (const c of [pkg.main, "server.mjs", "server.js", "index.mjs", "index.js", "app.js", "src/server.js", "src/index.js"]) if (c && existsSync(join(root, c))) return c;
-  return null;
+  const started = /\bnode(?:mon)?\s(?:.*\s)?([\w./-]+\.[cm]?js)\b/.exec(pkg.scripts?.start ?? "")?.[1];
+  const names = ["server", "index", "app", "src/server", "src/index", "src/app"].flatMap((n) => [`${n}.mjs`, `${n}.js`, `${n}.cjs`]);
+  const there = [pkg.main, started, ...names].filter((c): c is string => typeof c === "string" && /\.[cm]?js$/.test(c) && existsSync(join(root, c)));
+  return there.find((c) => appLineIn(readFileSync(join(root, c), "utf8"))) ?? there[0] ?? null;
 }
 
-function readMain(root: string): string | null {
-  const m = mainFile(root);
-  return m ? readFileSync(join(root, m), "utf8") : null;
+// Whether the server file loads things with require (CommonJS) instead of import.
+function usesRequire(root: string, main: string | null, src: string): boolean {
+  if (main?.endsWith(".mjs")) return false;
+  if (main?.endsWith(".cjs")) return true;
+  if (/^\s*import\s*(?:["'{*]|\w+[\s,])/m.test(src)) return false;
+  if (/\brequire\(/.test(src)) return true;
+  return JSON.parse(readFileSync(join(root, "package.json"), "utf8")).type !== "module" && !existsSync(join(root, "tsconfig.json"));
 }
 
-const nextRoute = (importPath: string) => `// Furrow's control routes for this app (added by \`npx furrow init\`). The folder is spelled %5Ffurrow
+const portIn = (src: string) => (/PORT\)?\s*(?:\|\||\?\?)\s*["']?(\d+)/.exec(src) ?? /\bport\s*=\s*["']?(\d+)/i.exec(src) ?? /\.listen\(\s*(\d+)/.exec(src))?.[1];
+
+const nextRoute = `// Furrow's control routes for this app (added by \`npx furrow init\`). The folder is spelled %5Ffurrow
 // because Next hides folders that start with "_"; the URL is /_furrow/...
+// On Vercel, copies have to be kept in your database: https://app.furrow.run/setup#hosting
 import { furrowRoutes } from "@furrow-run/sdk/next";
-import { world } from "${importPath}";
+import { world } from "../../../furrow/world";
 
-export const dynamic = "force-dynamic";
 export const { GET, POST, DELETE } = furrowRoutes(world);
 `;
 
-const starterWorld = (ext: "ts" | "mjs") => `// Your app plugged into Furrow (made by \`npx furrow init\`).
+const starterWorld = (ext: "ts" | "js" | "mjs" | "cjs") => `// Your app plugged into Furrow (made by \`npx furrow init\`).
 //
 // This starter is a working example (a small notes app) so \`npx furrow check\` passes straight away.
 // Replace it with your app's real data:
 //   - seeds: functions that build a realistic fake company's data (same number in, same data out)
 //   - actions: what an agent can do, each calling your app's real logic on that data
 // Keep each copy's data in one plain object: Furrow makes a private copy per attempt.
-import { ActionError, defineWorld } from "@furrow-run/sdk";
+${ext === "cjs" ? `const { ActionError, defineWorld } = require("@furrow-run/sdk");` : `import { ActionError, defineWorld } from "@furrow-run/sdk";`}
 
-export const world = defineWorld({
+${ext === "cjs" ? "exports.world" : "export const world"} = defineWorld({
   name: "my-app",
   title: "My app",
   description: "Replace with one sentence about what your app does.",

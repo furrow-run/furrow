@@ -30,6 +30,8 @@ import { furrowExpress } from "@furrow-run/sdk/express"; // Express
 import { furrowRoutes } from "@furrow-run/sdk/next";     // Next.js app router
 ```
 
+Apps that use `require` can load all of it that way: `const { defineWorld } = require("@furrow-run/sdk")`.
+
 - `defineWorld({ name, seeds, actions, ... })`: your app's data as one JSON object per copy, the fake companies
   (seeds) that fill a copy, and the actions an agent may take.
 - `furrowExpress(world)` / `furrowRoutes(world)`: the routes for making, reading, resetting and deleting copies.
@@ -37,6 +39,21 @@ import { furrowRoutes } from "@furrow-run/sdk/next";     // Next.js app router
 
 A full working example: [furrow-run/example-app](https://github.com/furrow-run/example-app). The guide:
 [furrow-run/docs](https://github.com/furrow-run/docs/blob/main/GUIDE.md).
+
+## Vercel and other hosts with several servers
+
+Copies are kept in memory by default. Vercel, Netlify and AWS Lambda run your app on several servers, so keep copies
+in your Postgres there:
+
+```js
+import { postgresStore } from "@furrow-run/sdk";
+
+furrowRoutes(world, { store: postgresStore((q, p) => pool.query(q, p)) });
+```
+
+Pass your own driver's query function: `pool.query(q, p)` (pg), `sql.query(q, p)` (Neon) or `sql.unsafe(q, p)`
+(postgres). It makes one table by itself, `furrow_copies`, and deletes copies older than 7 days. More in the
+[setup guide](https://app.furrow.run/setup#hosting).
 
 ## License
 
